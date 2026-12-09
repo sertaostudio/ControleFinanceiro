@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#F2F2F7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Meu Controle">
+  <meta name="format-detection" content="telephone=no">
+  <title>Meu Controle</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="app">
+
+    <main class="screens">
+
+      <!-- INÍCIO -->
+      <section class="screen is-active" id="screen-inicio" data-screen="inicio" aria-label="Início">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub" id="month-label">Mês atual</p>
+            <h1 class="topbar__title">Meu Controle</h1>
+          </div>
+          <button class="icon-btn" type="button" data-go="config" aria-label="Abrir configurações">
+            <span data-icon="settings"></span>
+          </button>
+        </header>
+
+        <article class="hero">
+          <p class="hero__label">Disponível este mês</p>
+          <p class="hero__value" id="hero-available">R$ 0,00</p>
+
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Limite de gastos utilizado">
+            <div class="progress__bar is-ok" id="budget-bar" style="width:0%"></div>
+          </div>
+          <div class="hero__foot">
+            <span id="budget-used">Sem limite definido</span>
+            <span id="budget-limit">Limite não definido</span>
+            <span id="budget-remaining"></span>
+          </div>
+        </article>
+
+        <div class="tiles">
+          <article class="tile">
+            <span class="tile__icon tile__icon--pos" data-icon="trending-up"></span>
+            <p class="tile__label">Salário recebido</p>
+            <p class="tile__value" id="sum-income">R$ 0,00</p>
+          </article>
+          <article class="tile">
+            <span class="tile__icon tile__icon--neg" data-icon="trending-down"></span>
+            <p class="tile__label">Despesas</p>
+            <p class="tile__value" id="sum-expenses">R$ 0,00</p>
+          </article>
+          <article class="tile">
+            <span class="tile__icon tile__icon--pos" data-icon="check-circle"></span>
+            <p class="tile__label">Contas pagas</p>
+            <p class="tile__value" id="sum-paid">R$ 0,00</p>
+          </article>
+          <article class="tile">
+            <span class="tile__icon tile__icon--warn" data-icon="clock"></span>
+            <p class="tile__label">Contas pendentes</p>
+            <p class="tile__value" id="sum-pending">R$ 0,00</p>
+          </article>
+        </div>
+
+        <article class="empty" id="home-empty">
+          <span class="empty__icon" data-icon="wallet"></span>
+          <h2 class="empty__title">Nenhuma movimentação neste mês</h2>
+          <p class="empty__text">Cadastre seu salário e registre o primeiro gasto para acompanhar quanto ainda pode usar.</p>
+        </article>
+      </section>
+
+      <!-- DESPESAS -->
+      <section class="screen" id="screen-despesas" data-screen="despesas" aria-label="Despesas">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub">Mês atual</p>
+            <h1 class="topbar__title">Despesas</h1>
+          </div>
+        </header>
+        <article class="empty" id="despesas-empty">
+          <span class="empty__icon" data-icon="receipt"></span>
+          <h2 class="empty__title">Sem despesas registradas neste mês</h2>
+          <p class="empty__text">Toque no botão + para adicionar um gasto em poucos segundos.</p>
+        </article>
+        <div class="list" id="despesas-list"></div>
+      </section>
+
+      <!-- CONTAS -->
+      <section class="screen" id="screen-contas" data-screen="contas" aria-label="Contas fixas">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub">Recorrentes</p>
+            <h1 class="topbar__title">Contas fixas</h1>
+          </div>
+        </header>
+        <p class="screen-note">As contas fixas são repetidas como pendentes a cada mês.</p>
+        <article class="empty" id="contas-empty">
+          <span class="empty__icon" data-icon="calendar"></span>
+          <h2 class="empty__title">Nenhuma conta cadastrada</h2>
+          <p class="empty__text">Aluguel, água, energia e outras contas do mês aparecerão aqui.</p>
+        </article>
+        <div class="list" id="contas-list"></div>
+      </section>
+
+      <!-- HISTÓRICO -->
+      <section class="screen" id="screen-historico" data-screen="historico" aria-label="Histórico">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub">Movimentações por período</p>
+            <h1 class="topbar__title">Histórico</h1>
+          </div>
+          <label class="history-year-field">
+            <span class="sr-only">Selecionar ano</span>
+            <select class="field__input" id="history-year" aria-label="Selecionar ano"></select>
+          </label>
+        </header>
+        <div id="history-overview">
+          <article class="card history-annual">
+            <h2 class="card__title">Resumo anual</h2>
+            <div class="history-summary" id="history-annual-summary"></div>
+          </article>
+          <div class="history-months" id="history-months"></div>
+        </div>
+        <div id="history-detail" hidden>
+          <div class="history-detail__top">
+            <button class="history-back" type="button" id="history-back">
+              <span data-icon="arrow-left"></span> Meses
+            </button>
+            <h2 class="history-month-title" id="history-month-title"></h2>
+          </div>
+          <div class="history-summary" id="history-month-summary"></div>
+          <article class="card">
+            <h2 class="card__title">Gastos por categoria</h2>
+            <div id="history-categories"></div>
+            <p class="history-empty" id="history-categories-empty" hidden>Não há gastos neste mês.</p>
+          </article>
+          <article class="card">
+            <h2 class="card__title">Movimentações</h2>
+            <div id="history-movements"></div>
+            <p class="history-empty" id="history-movements-empty" hidden>Nenhuma movimentação neste mês.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+      <section class="screen" id="screen-relatorios" data-screen="relatorios" aria-label="Relatórios">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub">Análise</p>
+            <h1 class="topbar__title">Relatórios</h1>
+          </div>
+          <button class="report-export" type="button" id="reports-export">
+            <span data-icon="printer"></span> Exportar PDF
+          </button>
+        </header>
+        <p class="report-print-meta" id="reports-print-meta"></p>
+        <article class="card report-filters">
+          <h2 class="card__title">Filtros</h2>
+          <div class="report-filter-grid">
+            <label class="field">
+              <span class="field__label">Ano</span>
+              <select class="field__input" id="report-year"></select>
+            </label>
+            <label class="field">
+              <span class="field__label">Mês</span>
+              <select class="field__input" id="report-month">
+                <option value="all">Todos os meses</option>
+                <option value="0">Janeiro</option>
+                <option value="1">Fevereiro</option>
+                <option value="2">Março</option>
+                <option value="3">Abril</option>
+                <option value="4">Maio</option>
+                <option value="5">Junho</option>
+                <option value="6">Julho</option>
+                <option value="7">Agosto</option>
+                <option value="8">Setembro</option>
+                <option value="9">Outubro</option>
+                <option value="10">Novembro</option>
+                <option value="11">Dezembro</option>
+              </select>
+            </label>
+            <label class="field report-filter-category">
+              <span class="field__label">Categoria</span>
+              <select class="field__input" id="report-category">
+                <option value="all">Todas as categorias</option>
+              </select>
+            </label>
+          </div>
+          <p class="report-filter-note">As receitas consideram todos os registros; os filtros de mês e categoria se aplicam às despesas.</p>
+        </article>
+        <article class="card report-summary-card">
+          <h2 class="card__title" id="report-summary-title">Resumo do ano</h2>
+          <div class="report-summary" id="report-summary"></div>
+        </article>
+        <article class="card report-card">
+          <h2 class="card__title">Despesas por categoria</h2>
+          <div class="report-chart" id="report-category-chart"></div>
+          <p class="report-empty" id="report-category-empty" hidden>Não há despesas para os filtros selecionados.</p>
+        </article>
+        <article class="card report-card">
+          <h2 class="card__title">Comparativo de gastos por mês</h2>
+          <div class="report-highlights" id="report-month-highlights"></div>
+          <div class="report-chart" id="report-month-chart"></div>
+          <p class="report-chart-note">O comparativo mostra o ano todo; o mês selecionado fica destacado. A categoria filtra os gráficos.</p>
+        </article>
+        <article class="card report-card">
+          <h2 class="card__title">Evolução das despesas no ano</h2>
+          <div class="report-chart" id="report-trend-chart"></div>
+          <p class="report-empty" id="report-trend-empty" hidden>Não há despesas para os filtros selecionados.</p>
+        </article>
+      </section>
+
+      <!-- CONFIGURAÇÕES -->
+      <section class="screen" id="screen-config" data-screen="config" aria-label="Configurações">
+        <header class="topbar">
+          <div>
+            <p class="topbar__sub">Preferências</p>
+            <h1 class="topbar__title">Configurações</h1>
+          </div>
+        </header>
+        <div class="card">
+          <h2 class="card__title">Salário e limite</h2>
+          <label class="field">
+            <span class="field__label">Salário mensal</span>
+            <input class="field__input" id="salary-amount" type="text" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Limite de gastos (opcional)</span>
+            <input class="field__input" id="budget-limit-input" type="text" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+            <span class="field__hint">Começa a ser usado quando seus gastos chegam ao salário menos esse valor.</span>
+          </label>
+          <button class="btn btn--primary" type="button" id="settings-save">Salvar ajustes</button>
+        </div>
+        <div class="card">
+          <h2 class="card__title">Dados</h2>
+          <button class="btn btn--danger" type="button" id="clear-data">Apagar todos os dados</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Botão de nova despesa -->
+    <button class="fab" id="fab-add" type="button" aria-label="Adicionar despesa" hidden>
+      <span data-icon="plus"></span>
+    </button>
+
+    <!-- Navegação inferior -->
+    <nav class="tabbar" aria-label="Navegação principal">
+      <button class="tab is-active" type="button" data-tab="inicio" aria-label="Início">
+        <span data-icon="home"></span><span class="tab__label">Início</span>
+      </button>
+      <button class="tab" type="button" data-tab="despesas" aria-label="Despesas">
+        <span data-icon="receipt"></span><span class="tab__label">Despesas</span>
+      </button>
+      <button class="tab" type="button" data-tab="contas" aria-label="Contas">
+        <span data-icon="calendar"></span><span class="tab__label">Contas</span>
+      </button>
+      <button class="tab" type="button" data-tab="historico" aria-label="Histórico">
+        <span data-icon="history"></span><span class="tab__label">Histórico</span>
+      </button>
+      <button class="tab" type="button" data-tab="relatorios" aria-label="Relatórios">
+        <span data-icon="bar-chart"></span><span class="tab__label">Relatórios</span>
+      </button>
+      <button class="tab" type="button" data-tab="config" aria-label="Configurações">
+        <span data-icon="settings"></span><span class="tab__label">Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- Folha de criação e edição de movimentações -->
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+    <section class="sheet" id="sheet-expense" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+      <div class="sheet__grip"></div>
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="sheet-title">Nova despesa</h2>
+        <button class="icon-btn" type="button" id="sheet-close" aria-label="Fechar">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="segmented" id="expense-type">
+        <button class="segmented__btn is-active" type="button" data-type="expense">Despesa</button>
+        <button class="segmented__btn" type="button" data-type="conta">Conta fixa</button>
+        <button class="segmented__btn" type="button" data-type="income">Salário</button>
+      </div>
+      <label class="field">
+        <span class="field__label">Valor</span>
+        <input class="field__amount" id="expense-amount" type="text" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field__label">Descrição</span>
+        <input class="field__input" id="expense-name" type="text" placeholder="Ex.: Almoço" autocomplete="off">
+      </label>
+      <label class="field" id="field-category">
+        <span class="field__label">Categoria</span>
+        <select class="field__input" id="expense-category">
+          <option value="Sem categoria" disabled>Sem categoria (registro antigo)</option>
+          <option value="Alimentação">Alimentação</option>
+          <option value="Mensalidade Escola">Mensalidade Escola</option>
+          <option value="Moradia">Moradia</option>
+          <option value="Aluguel">Aluguel</option>
+          <option value="Saúde">Saúde</option>
+          <option value="Lazer">Lazer</option>
+          <option value="Compras">Compras</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label">Data</span>
+        <input class="field__input" id="expense-date" type="date">
+      </label>
+      <label class="field field--check" id="field-paid" hidden>
+        <input type="checkbox" id="expense-paid">
+        <span>Esta conta já está paga</span>
+      </label>
+      <button class="btn btn--primary" type="button" id="expense-save" disabled>Salvar</button>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
